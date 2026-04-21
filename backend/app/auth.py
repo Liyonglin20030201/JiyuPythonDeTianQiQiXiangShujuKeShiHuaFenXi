@@ -10,6 +10,8 @@ from app.config import settings
 from app.database import get_db, User, UserRole
 from app.schemas import TokenData
 
+ACCESS_TOKEN_EXPIRE_MINUTES = settings.ACCESS_TOKEN_EXPIRE_MINUTES
+
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 security = HTTPBearer()
 
