@@ -1,4 +1,4 @@
-from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime, Text, Date, ForeignKey, Enum as SQLEnum, Boolean
+from sqlalchemy import create_engine, Column, Integer, String, Float, DateTime, Text, Date, ForeignKey, Boolean
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker, relationship
 from datetime import datetime
@@ -6,12 +6,19 @@ from app.config import settings
 import enum
 
 
-engine = create_engine(
-    settings.DATABASE_URL,
-    pool_pre_ping=True,
-    pool_recycle=3600,
-    echo=False
-)
+if settings.DATABASE_URL.startswith("sqlite"):
+    engine = create_engine(
+        settings.DATABASE_URL,
+        echo=False,
+        connect_args={"check_same_thread": False}
+    )
+else:
+    engine = create_engine(
+        settings.DATABASE_URL,
+        pool_pre_ping=True,
+        pool_recycle=3600,
+        echo=False
+    )
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
@@ -30,7 +37,7 @@ class User(Base):
     username = Column(String(50), unique=True, index=True, nullable=False)
     email = Column(String(100), unique=True, index=True, nullable=False)
     hashed_password = Column(String(255), nullable=False)
-    role = Column(SQLEnum(UserRole), default=UserRole.USER, nullable=False)
+    role = Column(String(20), default="user", nullable=False)
     is_active = Column(Boolean, default=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
@@ -50,9 +57,9 @@ class City(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
-    realtime_weathers = relationship("RealtimeWeather", back_populates="city")
-    historical_weathers = relationship("HistoricalWeather", back_populates="city")
-    forecasts = relationship("ForecastWeather", back_populates="city")
+    realtime_weathers = relationship("RealtimeWeather", back_populates="city", cascade="all, delete-orphan")
+    historical_weathers = relationship("HistoricalWeather", back_populates="city", cascade="all, delete-orphan")
+    forecasts = relationship("ForecastWeather", back_populates="city", cascade="all, delete-orphan")
 
 
 class RealtimeWeather(Base):

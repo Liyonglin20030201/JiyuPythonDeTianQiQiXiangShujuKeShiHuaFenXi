@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 from datetime import timedelta
 from typing import List
 
-from app.database import get_db, User, UserRole
+from app.database import get_db, User
 from app.schemas import UserCreate, UserLogin, UserResponse, Token
 from app.auth import (
     authenticate_user, create_user, get_user_by_username, get_user_by_email,
@@ -54,7 +54,7 @@ def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depend
     
     access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     access_token = create_access_token(
-        data={"sub": user.username, "user_id": user.id, "role": user.role.value},
+        data={"sub": user.username, "user_id": user.id, "role": user.role},
         expires_delta=access_token_expires
     )
     return {"access_token": access_token, "token_type": "bearer"}
@@ -87,11 +87,10 @@ def update_user_role(
     if not user:
         raise HTTPException(status_code=404, detail="用户不存在")
     
-    try:
-        user.role = UserRole(role)
-    except ValueError:
-        raise HTTPException(status_code=400, detail="无效的角色")
+    if role not in ["admin", "user"]:
+        raise HTTPException(status_code=400, detail="无效的角色，只能是 'admin' 或 'user'")
     
+    user.role = role
     db.commit()
     db.refresh(user)
     return user

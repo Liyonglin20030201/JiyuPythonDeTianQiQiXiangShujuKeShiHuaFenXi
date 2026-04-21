@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 import logging
 
 from app.config import settings
-from app.database import init_db, SessionLocal, User, City, UserRole
+from app.database import init_db, SessionLocal, User, City
 from app.auth import get_password_hash
 from app.scheduler import scheduler_service
 from app.cache import cache_service
@@ -29,7 +29,7 @@ async def lifespan(app: FastAPI):
                 username="admin",
                 email="admin@weather.com",
                 hashed_password=get_password_hash("admin123"),
-                role=UserRole.ADMIN
+                role="admin"
             )
             db.add(admin)
         

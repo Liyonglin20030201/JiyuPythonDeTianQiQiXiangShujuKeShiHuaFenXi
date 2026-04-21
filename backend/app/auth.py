@@ -79,7 +79,7 @@ async def get_current_active_user(
 async def get_current_admin(
     current_user: User = Depends(get_current_active_user)
 ) -> User:
-    if current_user.role != UserRole.ADMIN:
+    if current_user.role != "admin":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="权限不足，需要管理员权限"
@@ -95,7 +95,7 @@ def get_user_by_email(db: Session, email: str) -> Optional[User]:
     return db.query(User).filter(User.email == email).first()
 
 
-def create_user(db: Session, username: str, email: str, password: str, role: UserRole = UserRole.USER) -> User:
+def create_user(db: Session, username: str, email: str, password: str, role: str = "user") -> User:
     hashed_password = get_password_hash(password)
     user = User(
         username=username,

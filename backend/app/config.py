@@ -1,12 +1,13 @@
 from pydantic_settings import BaseSettings
 from functools import lru_cache
 from typing import Optional
+import os
 
 
 class Settings(BaseSettings):
-    DATABASE_URL: str = "mysql+pymysql://root:password@localhost:3306/weather_db"
-    REDIS_URL: Optional[str] = "redis://localhost:6379/0"
-    SECRET_KEY: str = "your-secret-key-change-in-production"
+    DATABASE_URL: str = "sqlite:///./weather.db"
+    REDIS_URL: Optional[str] = None
+    SECRET_KEY: str = "your-secret-key-change-in-production-please-use-a-long-random-key"
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 1440
 
@@ -16,6 +17,11 @@ class Settings(BaseSettings):
     class Config:
         env_file = ".env"
         case_sensitive = True
+        env_file_encoding = "utf-8"
+
+    @property
+    def use_redis(self) -> bool:
+        return self.REDIS_URL is not None and self.REDIS_URL.strip() != ""
 
 
 @lru_cache
